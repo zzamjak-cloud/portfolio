@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JP's Portfolio</title>
+<meta name="claude:search" content="게임 아티스트 최진평(JP)의 포트폴리오 사이트. 원화, UI, 3D, 연출, 아트 디렉팅, 툴 개발 작업을 프로젝트 카드로 훑어보고, 카드를 누르면 스크린샷과 영상이 담긴 상세 페이지를 본다. 소속사별 필터, 경력 타임라인, 역량, 소개와 연락처가 한 화면 흐름으로 이어진다. 게임 아트 포트폴리오, 아트북형 갤러리.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* 레이아웃 아이디어: 게임 아트북의 목차. 조용한 잉크·종이 틀 위에 작업물의 색이 주인공이고, 형광펜 노랑 하나만 강조로 쓴다. */
+:root{
+  --paper:#eef0f5; --card:#ffffff; --ink:#14152b; --muted:#5a5e78; --line:#d3d7e3;
+  --accent:#2a33d6; --mark-bg:#ffd84a; --mark-fg:#14152b; --shade:rgba(20,21,43,.10);
+  --display:"Bricolage Grotesque","Pretendard Variable",Pretendard,system-ui,sans-serif;
+  --body:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --wrap:1200px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0f1022; --card:#191b34; --ink:#eceefb; --muted:#a0a4c2; --line:#2b2e4d;
+    --accent:#98a0ff; --mark-bg:transparent; --mark-fg:#ffd84a; --shade:rgba(0,0,0,.45);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0f1022; --card:#191b34; --ink:#eceefb; --muted:#a0a4c2; --line:#2b2e4d;
+  --accent:#98a0ff; --mark-bg:transparent; --mark-fg:#ffd84a; --shade:rgba(0,0,0,.45);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
+img,video{max-width:100%;height:auto;display:block}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+mark{background:linear-gradient(transparent 52%,var(--mark-bg) 52%);color:var(--mark-fg);font-weight:700;padding:0 .1em}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 24px}
+.mono{font-family:var(--mono);font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+
+/* 상단 바 */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:56px}
+.brand{font-family:var(--display);font-weight:800;font-size:19px;letter-spacing:-.02em;text-decoration:none;display:flex;align-items:baseline;gap:10px}
+.brand small{font-family:var(--body);font-weight:500;font-size:13px;color:var(--muted)}
+.nav{display:flex;gap:4px;overflow-x:auto}
+.nav a{font-family:var(--display);font-weight:600;font-size:15px;text-decoration:none;padding:6px 12px;border-radius:999px;white-space:nowrap}
+.nav a:hover{background:var(--card)}
+
+/* 히어로 */
+.hero{padding:56px 0 40px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px;align-items:end}
+.hero h1{font-family:var(--display);font-weight:800;font-size:clamp(64px,12.5vw,176px);line-height:.84;letter-spacing:-.055em;margin:10px 0 0;font-variation-settings:"opsz" 96}
+.hero h1 span{display:block}
+.hero h1 .tilt{color:var(--accent)}
+.thesis{font-size:clamp(20px,2.1vw,27px);font-weight:700;line-height:1.42;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+.hero p.sub{color:var(--muted);margin:0 0 22px;max-width:34em}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid var(--ink)}
+.stats div{padding:12px 12px 0 0}
+.stats b{font-family:var(--display);font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1.1;display:block;font-variant-numeric:tabular-nums}
+.stats span{font-size:13px;color:var(--muted);display:block;line-height:1.4}
+.plates{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;margin-top:44px}
+.plate{text-decoration:none;display:flex;flex-direction:column;gap:8px}
+.plate .ph{aspect-ratio:3/4;border-radius:10px;overflow:hidden;background:var(--card);box-shadow:0 1px 0 var(--line)}
+.plate img{width:100%;height:100%;object-fit:cover;transition:transform .35s ease}
+.plate:hover img{transform:scale(1.06)}
+.plate b{font-size:14px;line-height:1.25;display:block}
+.plate span{font-family:var(--mono);font-size:10.5px;color:var(--muted);letter-spacing:.02em;display:block;line-height:1.35}
+
+/* 섹션 공통 */
+section.block{padding:64px 0 8px}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--ink);padding-bottom:10px;margin-bottom:26px}
+.sec-head h2{font-family:var(--display);font-weight:800;font-size:clamp(34px,4.6vw,56px);letter-spacing:-.04em;line-height:1;margin:0}
+.sec-head p{margin:0;color:var(--muted);font-size:14px}
+
+/* 대표작 */
+.feature{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:0;background:var(--card);border-radius:18px;overflow:hidden;box-shadow:0 18px 40px -24px var(--shade)}
+.feature .art{display:block;background:#0b0c1a}
+.feature .art img{width:100%;height:100%;object-fit:cover}
+.feature .txt{padding:30px 30px 28px;display:flex;flex-direction:column;gap:14px}
+.feature h3{font-family:var(--display);font-weight:800;font-size:clamp(28px,3vw,40px);letter-spacing:-.035em;line-height:1.02;margin:0}
+.feature p{margin:0}
+.feature dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:4px 0 0;font-size:14px}
+.feature dt{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.04em;padding-top:3px}
+.feature dd{margin:0}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;background:var(--ink);color:var(--paper);text-decoration:none;font-weight:700;font-size:14.5px;border:1px solid var(--ink);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* 필터·카드 */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 22px}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:7px 14px;font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;gap:8px;align-items:baseline;text-decoration:none}
+.chip i{font-style:normal;font-family:var(--mono);font-size:11px;color:var(--muted)}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed="true"],.chip[aria-current="page"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chip[aria-pressed="true"] i,.chip[aria-current="page"] i{color:inherit;opacity:.7}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:26px 20px}
+.card{text-decoration:none;display:flex;flex-direction:column;gap:10px}
+.card[hidden]{display:none}
+.card .ph{aspect-ratio:16/10;border-radius:12px;overflow:hidden;background:var(--card);position:relative;box-shadow:0 1px 0 var(--line)}
+.card .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;transition:transform .35s ease}
+.card:hover .ph img{transform:scale(1.045)}
+.card .ph .noimg{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:22px;color:var(--muted);padding:12px;text-align:center}
+.card h3{font-family:var(--display);font-weight:700;font-size:19px;letter-spacing:-.02em;line-height:1.2;margin:0;display:flex;gap:8px;align-items:center}
+.card h3 img{width:22px;height:22px;border-radius:6px;flex:none}
+.card .mono{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.card p{margin:0;font-size:14px;color:var(--muted);line-height:1.45}
+.card .tx{display:flex;flex-direction:column;gap:4px}
+
+/* 툴 */
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.tool{display:flex;gap:14px;align-items:center;padding:14px 16px;background:var(--card);border-radius:14px;text-decoration:none;border:1px solid transparent}
+.tool:hover{border-color:var(--ink)}
+.tool img,.tool .dot{width:40px;height:40px;border-radius:10px;flex:none;object-fit:cover}
+.tool .dot{background:var(--paper);display:grid;place-items:center;font-family:var(--display);font-weight:800}
+.tool b{display:block;font-size:15.5px;line-height:1.3}
+.tool span{display:block;font-size:13px;color:var(--muted);line-height:1.4}
+.tool em{margin-left:auto;font-style:normal;font-family:var(--mono);font-size:10.5px;color:var(--muted);white-space:nowrap}
+.sub-h{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase;margin:26px 0 12px}
+
+/* 경력 */
+.scale{position:relative;margin:6px 0 34px}
+.scale .bar{display:flex;height:44px;border-radius:8px;overflow:hidden;gap:2px}
+.scale .seg{background:var(--ink);color:var(--paper);font-size:12px;font-weight:700;display:flex;align-items:center;padding:0 8px;white-space:nowrap;overflow:hidden;min-width:0}
+.scale .seg.now{background:var(--accent);color:#fff}
+.scale .seg.gap{background:transparent}
+.scale .ticks{position:relative;height:22px;margin-top:6px}
+.scale .ticks span{position:absolute;font-family:var(--mono);font-size:11px;color:var(--muted);transform:translateX(-50%)}
+.jobs{display:flex;flex-direction:column}
+.job{display:grid;grid-template-columns:220px minmax(0,1fr);gap:8px 32px;padding:22px 0;border-top:1px solid var(--line)}
+.job h3{font-family:var(--display);font-weight:800;font-size:23px;letter-spacing:-.03em;margin:0;line-height:1.15}
+.job .when{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5}
+.job .role{font-weight:700;margin:0 0 6px}
+.job ul{margin:0;padding-left:1.1em;max-width:64ch}
+.job li{margin:2px 0}
+.job li b{font-weight:700}
+.outs{columns:3 240px;column-gap:28px;margin:0;padding:0;list-style:none;font-size:14.5px}
+.outs li{break-inside:avoid;padding:5px 0;border-bottom:1px dashed var(--line)}
+.outs b{font-weight:700}
+
+/* 역량 */
+.skills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 40px}
+.skill{padding:14px 0;border-top:1px solid var(--line)}
+.skill .hd{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.skill b{font-size:16.5px}
+.lv{display:flex;gap:4px}
+.lv i{width:18px;height:8px;border-radius:2px;background:var(--line)}
+.lv i.on{background:var(--ink)}
+.skill p{margin:6px 0 0;font-size:14px;color:var(--muted);line-height:1.5}
+
+/* 소개 */
+.about{display:grid;grid-template-columns:300px minmax(0,1fr);gap:48px;align-items:start}
+.idcard{background:var(--card);border-radius:18px;padding:22px;position:sticky;top:80px}
+.idcard img{width:100%;border-radius:12px;margin-bottom:16px}
+.idcard h3{font-family:var(--display);font-weight:800;font-size:24px;letter-spacing:-.03em;margin:0;line-height:1.1}
+.idcard .mono{margin:6px 0 14px}
+.idcard dl{margin:0;display:grid;gap:8px;font-size:14.5px}
+.idcard dt{font-family:var(--mono);font-size:10.5px;color:var(--muted);letter-spacing:.06em}
+.idcard dd{margin:0;font-variant-numeric:tabular-nums}
+.motto{margin:16px 0 0;font-weight:700;font-size:15px}
+.about-txt h3{font-size:17px;margin:26px 0 6px}
+.about-txt h3:first-child{margin-top:0}
+.about-txt p{margin:0;max-width:66ch}
+.about-txt .lead{font-size:clamp(19px,1.9vw,23px);font-weight:600;line-height:1.5;letter-spacing:-.01em;margin-bottom:8px}
+.edu{margin:30px 0 0;padding-top:18px;border-top:1px solid var(--line);display:grid;gap:6px;font-size:14.5px}
+.edu span{font-family:var(--mono);font-size:12px;color:var(--muted);margin-right:12px}
+footer{margin-top:80px;border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+/* 상세 페이지 */
+.page{padding:28px 0 20px}
+.crumbs{display:flex;gap:8px;flex-wrap:wrap;font-size:13.5px;color:var(--muted);margin-bottom:22px}
+.crumbs a{text-decoration:none;color:var(--muted)}
+.crumbs a:hover{color:var(--ink);text-decoration:underline}
+.page-head{display:flex;gap:18px;align-items:center;margin-bottom:8px}
+.page-head img{width:64px;height:64px;border-radius:16px;flex:none;object-fit:cover}
+.page-head h1{font-family:var(--display);font-weight:800;font-size:clamp(34px,5.4vw,68px);letter-spacing:-.045em;line-height:1;margin:0;text-wrap:balance}
+.page-meta{display:flex;gap:16px;flex-wrap:wrap;margin:10px 0 22px}
+.sibs{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;margin-bottom:18px;border-bottom:1px solid var(--line)}
+.sibs .chip{white-space:nowrap;flex:none}
+.doc{display:flex;flex-direction:column;gap:16px}
+.doc p{margin:0;max-width:72ch}
+.doc h2{font-family:var(--display);font-weight:800;font-size:clamp(25px,2.8vw,34px);letter-spacing:-.03em;line-height:1.15;margin:26px 0 0;padding-top:20px;border-top:1px solid var(--ink);text-wrap:balance}
+.doc h3{font-size:21px;font-weight:800;letter-spacing:-.02em;line-height:1.25;margin:18px 0 0;text-wrap:balance}
+.doc h4{font-size:17px;font-weight:800;margin:10px 0 0;line-height:1.3}
+.doc > :first-child{margin-top:0}
+.doc ul,.doc ol{margin:0;padding-left:1.25em;max-width:72ch}
+.doc li{margin:3px 0}
+.doc li > p{display:inline}
+.doc hr{border:0;border-top:1px solid var(--line);margin:8px 0;width:100%}
+.note{border-left:3px solid var(--ink);padding:4px 0 4px 16px;display:flex;flex-direction:column;gap:4px;color:var(--muted)}
+.note strong{color:var(--ink)}
+.callout{background:var(--card);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.callout h2,.callout h3,.callout h4{margin:0;padding:0;border:0}
+.cols{display:grid;gap:16px;align-items:start}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.fig{margin:0;display:flex;flex-direction:column;gap:6px;min-width:0}
+.fig button{padding:0;border:0;background:none;cursor:zoom-in;display:block;border-radius:10px;overflow:hidden}
+.fig img,.fig video{width:100%;border-radius:10px;background:var(--card)}
+.fig figcaption{font-size:12.5px;color:var(--muted);line-height:1.4}
+.missing{border:1px dashed var(--line);border-radius:10px;padding:18px 14px;font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:2px;min-height:96px;justify-content:center}
+.partial{margin:0 0 18px;padding:10px 14px;border-radius:10px;background:var(--card);border:1px dashed var(--line);font-size:13.5px;color:var(--muted)}
+.missing b{color:var(--ink);font-size:13.5px;word-break:break-all}
+img.inl{display:inline-block;width:1.25em;height:1.25em;border-radius:4px;vertical-align:-.22em;margin-right:.25em}
+a.pagelink{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:700;border-bottom:1px solid var(--line);padding:1px 0}
+a.pagelink::after{content:"→";font-family:var(--mono);font-size:12px;color:var(--muted)}
+a.pagelink:hover{border-color:var(--ink)}
+.doc p:has(> a.pagelink:only-child){margin:-6px 0}
+.linkcard{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;background:var(--card);border-radius:14px;padding:12px;text-decoration:none;max-width:640px;border:1px solid transparent}
+.linkcard:hover{border-color:var(--ink)}
+.linkcard .yt{width:168px;aspect-ratio:16/9;border-radius:8px;overflow:hidden;position:relative;background:#000}
+.linkcard .yt img{width:100%;height:100%;object-fit:cover}
+.linkcard .yt::after{content:"";position:absolute;left:50%;top:50%;border-style:solid;border-width:11px 0 11px 18px;border-color:transparent transparent transparent #fff;transform:translate(-40%,-50%);filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
+.linkcard .ico{width:40px;height:40px;border-radius:10px;background:var(--paper);display:grid;place-items:center;font-family:var(--mono)}
+.linkcard b{display:block;line-height:1.35;font-size:15px}
+.linkcard span{display:block;font-size:12.5px;color:var(--muted);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tbl{overflow-x:auto}
+.tbl table{border-collapse:collapse;font-size:15px;min-width:320px}
+.tbl th,.tbl td{text-align:left;padding:8px 18px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl th{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.05em;font-weight:500}
+.tbl p{margin:0}
+details.tg{background:var(--card);border-radius:12px;padding:12px 16px}
+details.tg summary{cursor:pointer;font-weight:700}
+details.tg > div{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+pre.code{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;font-family:var(--mono);font-size:12.5px;line-height:1.55;margin:0;max-height:420px}
+.kids-h{font-family:var(--display);font-weight:800;font-size:26px;letter-spacing:-.03em;margin:44px 0 18px;padding-top:18px;border-top:1px solid var(--ink)}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:56px}
+.pager a{background:var(--card);border-radius:14px;padding:16px 18px;text-decoration:none;display:flex;flex-direction:column;gap:2px;border:1px solid transparent}
+.pager a:hover{border-color:var(--ink)}
+.pager a.next{text-align:right}
+.pager b{font-family:var(--display);font-size:19px;letter-spacing:-.02em}
+
+/* 라이트박스 */
+.lb{position:fixed;inset:0;z-index:50;background:rgba(8,9,20,.94);display:none;grid-template-rows:minmax(0,1fr) auto;color:#eceefb}
+.lb.on{display:grid}
+.lb .stage{display:grid;place-items:center;padding:20px 64px 8px;min-height:0}
+.lb img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
+.lb .cap{text-align:center;padding:6px 16px 18px;font-size:13.5px;min-height:44px}
+.lb .cap i{font-style:normal;font-family:var(--mono);font-size:11px;opacity:.6;margin-right:10px}
+.lb button{position:absolute;background:rgba(255,255,255,.1);border:0;color:#fff;width:44px;height:44px;border-radius:50%;cursor:pointer;font-size:20px;line-height:1}
+.lb button:hover{background:rgba(255,255,255,.22)}
+.lb .x{top:14px;right:14px}.lb .p{left:12px;top:50%;margin-top:-22px}.lb .n{right:12px;top:50%;margin-top:-22px}
+
+@media (max-width:980px){
+  .hero-grid{grid-template-columns:1fr;gap:26px}
+  .plates{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .feature{grid-template-columns:1fr}
+  .about{grid-template-columns:1fr;gap:28px}
+  .idcard{position:static;display:grid;grid-template-columns:120px 1fr;gap:0 18px}
+  .idcard img{margin:0;grid-row:span 4}
+  .job{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .wrap{padding:0 16px}
+  .brand small{display:none}
+  .hero{padding:34px 0 24px}
+  .plates{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .plate .ph{aspect-ratio:4/3}
+  .stats b{font-size:26px}
+  .skills{grid-template-columns:1fr}
+  .scale .seg{font-size:0;padding:0}
+  .cols{grid-template-columns:1fr !important}
+  .cols.media{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+  .col.empty{display:none}
+  .lb .stage{padding:56px 8px 4px}
+  .linkcard .yt{width:112px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}
+  .card h3{font-size:16px}
+  .page-head img{width:48px;height:48px;border-radius:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .plate img,.card .ph img{transition:none}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#top">JP <small>최진평 · General Artist</small></a>
+  <nav class="nav" aria-label="주요 메뉴"><a href="#work">Work</a><a href="#tools">Tools</a><a href="#career">Career</a><a href="#about">About</a></nav>
+</div></header>
+<main id="app"><div class="wrap" style="padding-top:80px;padding-bottom:80px"><p class="mono">포트폴리오를 불러오는 중…</p></div></main>
+<footer><div class="wrap"><span>© CHOI JIN PYOUNG — JP's Portfolio</span><span>zzamjak@naver.com · 010-2689-9155</span></div></footer>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="이미지 크게 보기">
+  <div class="stage"><img id="lbImg" alt=""></div>
+  <div class="cap"><i id="lbN"></i><span id="lbCap"></span></div>
+  <button class="x" id="lbX" aria-label="닫기">✕</button><button class="p" id="lbP" aria-label="이전 이미지">‹</button><button class="n" id="lbNx" aria-label="다음 이미지">›</button>
+</div>
+
+<script>
+// ───── 홈 화면 구성 데이터 (본문은 content.json에서 불러온다) ─────
+const GROUPS = [
+  ['lc','로드컴플릿'],['tn','트리노드'],['np','넵튠'],['tg','써티게임즈'],['early','NHN · 그라비티 · 웹젠'],['solo','개인 작업 · 외주']
+];
+// [슬러그, 그룹, 소속/구분, 기간, 한 줄 설명]
+const WORK = [
+  ['apprentice-god','solo','개인 개발','Steam 출시 준비 중','1인 개발 3D 머지 + 문명 성장 게임'],
+  ['cart-joust','lc','Loadcomplete','26.07 – 08 · 9일','디자인 및 연출 · 마켓 대응'],
+  ['scrappy-space-raccoon','lc','Loadcomplete','26.07 · 9일','디자인 및 연출 · 마켓 대응'],
+  ['oops-my-fish','lc','Loadcomplete','26.04 · 8일','디자인 및 연출 · 프로토타입'],
+  ['jelly-sort','lc','Loadcomplete','26.03 · 7일','아트 리소스 및 UI'],
+  ['backpack-blitz','lc','Loadcomplete','26.01 – 02 · 20일','CPI 테스트 3차까지의 비주얼 교체'],
+  ['cat-rescue','lc','Loadcomplete','26.01 · 7일','AI를 중심으로 만든 퍼즐 프로토타입'],
+  ['dungeon-bounce','lc','Loadcomplete','26.01 · 4일','4일간의 비주얼 교체 작업'],
+  ['dead-world','lc','Loadcomplete','25.12 · 12일','CPI 테스트용 아트 리소스'],
+  ['crusaders-quest-merge-chess','lc','Loadcomplete','25.05 – 08 · Steam','UI 디자인 및 연출'],
+  ['chainsaw-juice-king','lc','Loadcomplete','라이브','UX 정리, 로비 UI 개편, 연출 강화'],
+  ['match-catch3d','tn','Treenod','2023.04 – 2024.09','아트 디렉팅 · 캐주얼 3D 퍼즐'],
+  ['casual-4x','tn','Treenod','2022.12 – 2023.04','전략 게임 프로토타입 아트 디렉팅'],
+  ['coin-blossom','tn','Treenod','2019.11 – 2022.12','글로벌 런칭 후 3년 라이브 · 아트 디렉팅'],
+  ['light-meta-3match-puzzle','tn','Treenod','샘플','3매치 퍼즐 UI 샘플 디자인'],
+  ['baseball','np','Neptune','2015.04 – 2019.08','일본 타깃 야구 시뮬레이션 3종 라이브'],
+  ['heroes-knights','tg','30GAMES','2013.06 – 2015.02','글로벌 서비스 · 아트 디렉팅'],
+  ['seven-spirit','tg','30GAMES','프로토타입','2D 횡스크롤 디펜스 · 전체 디자인'],
+  ['nhn-hangame','early','NHN','2008.01 – 2012.03','컨셉 디자인 및 아트 리소스'],
+  ['requiem','early','Gravity','2006.07 – 2008.01','배경 컨셉 디자인 · 일러스트'],
+  ['wiki','early','WEBZEN','2005.07 – 2006.07','배경 컨셉 디자인'],
+  ['concept-art','solo','개인 작업','컨셉 아트','인게임 · 캐릭터 · 공격 애니메이션 컨셉'],
+  ['mr-skima','solo','개인 작업','일러스트','Mr Skima 연작'],
+  ['spider-dart','solo','엘리엇 외주','컨셉 아트','독립 애니메이션 〈거미와 다트〉'],
+  ['trei','solo','유디자인 외주','컨셉 아트','독립 애니메이션 〈트레이〉 캐릭터 · 월드'],
+  ['hey-pudding','solo','퍼니랩 외주','UI · 리소스','모바일 게임 Hey! Pudding'],
+  ['cats-dogs','solo','네오위즈 외주','일러스트','TCG 진화 카드 일러스트'],
+  ['cereal-crunch','solo','개인 작업','배경 컨셉','Cereal Crunch 배경 컨셉과 스케치'],
+  ['p-3e3650db','solo','LAMPVILL 외주','게임 디자인','퍼즐 게임 디팡스 전체 디자인 리소스'],
+  ['p-a917d093','solo','출판사 외주','일러스트','소설 표지 일러스트'],
+  ['webtoon','solo','개인 작업','웹툰','월간전생'],
+  ['etc','solo','기타','모음','그 밖의 작업들'],
+  ['junk','solo','기타','모음','스케치와 습작']
+];
+const PLATES = [
+  ['requiem','컨셉 원화','Requiem'],['spider-dart','일러스트','Spider & Dart'],['cart-joust','UX / UI','Cart Joust'],
+  ['match-catch3d','3D 모델링','Match&Catch 3D'],['chainsaw-juice-king','연출 · VFX','Chainsaw Juice King'],
+  ['coin-blossom','아트 디렉팅','Coin Blossom'],['apprentice-god','게임 개발','Apprentice God'],['ai-native-app','툴 개발','AI Style Studio']
+];
+const TOOLS_EXT = [
+  ['Terminal Assistance','터미널 작업 보조 앱','https://zzamjak-cloud.github.io/TerminalAssistance/','i/6bd91e0e.webp'],
+  ['QuickFolder','탐색기 대체 파일 관리 앱','https://zzamjak-cloud.github.io/quick-folder/','i/5b4408d4.webp'],
+  ['IconFinder','픽토그램 아이콘 검색 · 수집','https://zzamjak-cloud.github.io/IconFinder/','i/c9927cef.webp'],
+  ['AI Style Studio','화풍을 유지하는 이미지 생성 툴','https://zzamjak-cloud.github.io/AI_Style_Studio/','i/ddfc699a.webp'],
+  ['Godot Addon : CAT Text FX','텍스트 효과용 애드온','https://zzamjak-cloud.github.io/Godot_Addon/cat_text_fx/','i/44fdeffe.webp'],
+  ['Godot Addon : CAT Ocean Flow','카툰 물 표현 애드온','https://zzamjak-cloud.github.io/Godot_Addon/cat_ocean_flow/','i/44fdeffe.webp']
+];
+const TOOLS_INT = [
+  ['unity3d-utility','유니티 기능 지원','그래픽 효과 · Editor 유틸리티'],
+  ['ai-native-app','AI 툴 개발','스타일 스튜디오 · 게임 플래너'],
+  ['local-native-app','로컬 네이티브 앱','Icon Maker · Quick Finder'],
+  ['photoshop-plugin-uxp','포토샵 플러그인 (UXP)','아트 업무 효율화 플러그인'],
+  ['blender-addon-cat','Blender Addon (CAT)','인게임 블럭 제작 자동화'],
+  ['blender-addon-modeling','Blender Addon (Modeling)','모델링 서포트 도구'],
+  ['godot-addon','Godot Addon','CAT Text FX']
+];
+// [회사, 시작(연.월), 끝, 기간 표기, 직책, 항목들]
+const JOBS = [
+  ['Loadcomplete',2024.83,2027,'2024.10.20 – 재직 중','CAT Leader / Art group leader',[
+    '<b>Crusaders Quest : Merge Chess</b> (Steam) : UI 디자인 및 연출',
+    '<b>체인소주스킹</b> : UI 및 연출, 아트 관리 체계 수립, 리소스 최적화',
+    '프로토타입 8종 아트 : Oops, My fish!, Jelly Sort, Backpack Blitz, Dungeon Bounce, Dead World, Cat Rescue, 멍팜, 멍머지',
+    'CAT(공용아트팀) 팀빌딩 및 아트 직군 리딩','UI Maker, VFX Maker 유니티 패키지 제작 및 배포','포토샵 플러그인 및 네이티브 앱 개발 및 배포']],
+  ['Treenod',2019.92,2024.83,'2019.11.19 – 2024.10.10 · 4년 11개월','Casual G Team / Art Director',[
+    '<b>Match&Catch 3D</b> : 필리핀 라이브 서비스 진행 후 종료','<b>Casual 4X</b> : 전략 게임 프로토타이핑','<b>Coin Blossom</b> : 글로벌 런칭 이후 3년간 서비스 후 종료',
+    '아트팀 및 프로젝트 리딩','UX / UI / 원화 / 3D 모델링 및 애니메이션 / 이펙트 / 연출 / 기술지원','프로토타이핑 → 런칭 → 라이브 프로세스 관리','리소스 최적화 및 양산 프로세스 수립']],
+  ['Neptune',2015.33,2019.67,'2015.04.28 – 2019.08.31 · 4년 4개월','M Project / Art Director',[
+    '<b>劇的采配！プロ野球リバーサル</b> (프로야구 리버셜) 일본 서비스','<b>레전드 라인업</b> 국내 서비스','<b>プロ野球タクティクス</b> (프로야구 택틱스) 일본 서비스',
+    '아트팀 및 프로젝트 리딩','UX / UI / 원화 / 3D 모델링 / 연출, 이펙트','3D 모델링 / 애니메이션 관리']],
+  ['30GAMES',2013.46,2015.17,'2013.06.10 – 2015.02.28 · 1년 8개월','Art Team / Art Director',[
+    '창업 회사 (NHN 인베스트먼트 투자 유치 후 법인 설립)','<b>HEROES&KNIGHTS</b> (히어로즈앤나이츠) 글로벌 서비스','UX / UI / 원화 / 3D 모델링']],
+  ['NHN',2008.08,2012.2,'2008.01.21 – 2012.03.10 · 4년 2개월','게임디자인팀 / 선임 디자이너',['다양한 프로젝트의 그래픽 리소스 디자인','원화 / 컨셉 디자인']],
+  ['Gravity',2006.58,2008.08,'2006.07.24 – 2008.01.19 · 1년 6개월','레퀴엠팀 / 주임',[
+    '배경 컨셉 및 세계관 일러스트 제작','프랍 디자인 및 인던 설계','신규 종족 제노아 컨셉 디자인','프로모션 일러스트 및 리소스 제작','원화 / 컨셉 디자인']],
+  ['WEBZEN',2005.54,2006.58,'2005.07.11 – 2006.07.22 · 1년','W studio / 사원',['배경 컨셉 및 세계관 일러스트 제작','프랍 디자인 및 인던 설계']]
+];
+const OUTS = [
+  ['나비픽쳐스','영화 ‘중천’ 컨셉아트'],['유디자인','독립 애니메이션 ‘트레이’ 캐릭터 및 월드 컨셉디자인'],['출판사','소설 표지 일러스트'],['게임알로','삼국통일 건물 디자인'],
+  ['엘리엇','독립 애니메이션 ‘다트와거미’ 컨셉 일러스트'],['아프리카','현대카드 광고CM컨셉'],['SK M&C','SK TELECOM 일러스트'],['NHN게임즈','C9 동영상 일러스트'],
+  ['BIG4GAMES','환수이야기 배경 일러스트'],['CornTV','영화 ‘아레나’ 일러스트'],['미래소년','일본 TCG 카드 일러스트'],['퍼니랩','모바일게임 ‘HeyPudding(헤이푸딩)’ UI 및 그래픽 리소스작업'],
+  ['네오위즈모바일','‘Cats&Dogs’ 진화카드 일러스트'],['자이언트드림','카드 일러스트'],['큐브플럭스','페이스북퍼즐게임 ‘Jewel Pirates’ 디자인'],['천백십일','슬롯 게임 일러스트'],
+  ['누리엔소프트','‘엠스타’ 보물섬 컨셉 및 별자리 카드 디자인'],['LAMPVILL','‘디팡스’ 퍼즐 게임 디자인'],['스몰자이언츠','‘런닝맨’ 캐릭터 및 배경 디자인']
+];
+const SKILLS_WORK = [
+  ['원화 및 컨셉 디자인',5,'원화 역량을 기반으로 캐릭터, 배경, 애니메이션 컨셉 디자인 업무 진행'],
+  ['UX / UI',5,'캐주얼 스타일의 UX/UI 디자인 업무 진행'],
+  ['최적화 및 양산 체제 구축',5,'URP 기반의 유니티 아트 리소스 최적화, 자바스크립트 · C# · 파이썬을 활용한 양산 체제용 플러그인 개발'],
+  ['3D 모델링 · 리깅 · 애니메이션',3,'손맵 기반 캐주얼 3D 모델링 캐릭터 및 배경 제작, 고양이 캐릭터 리깅 및 애니메이션 제작'],
+  ['이펙트 · 연출 · 셰이더',3,'연출 디렉팅 및 애니메이션, 이펙트 및 유용한 셰이더 제작']
+];
+const SKILLS_SW = [
+  ['Photoshop',5,'활용 기술 상급. UXP를 활용한 플러그인 개발 및 양산 프로세스 구축'],
+  ['Unity3D',5,'UI, 배경, 애니메이션, 이펙트, 연출 설계 및 구현. UGUI 상급, URP 기반 그래픽 기술, Editor 유틸리티와 연출용 Shader 제작'],
+  ['Confluence · Jira · Notion · Google Sheets',5,'아트 히스토리 관리, 일정 관리, 아트 업무 프로세스와 팀 관리 문서의 데이터화'],
+  ['Blender',3,'모델링, 리깅, 애니메이션 제작. 로우폴 NPR 기반의 캐주얼 모델링과 양산용 유틸리티 제작'],
+  ['AI',3,'Gemini, Claude Code, ChatGPT(Codex), Cursor AI를 활용한 리소스 양산 및 유틸리티 제작']
+];
+
+// ───── 공통 ─────
+const app = document.getElementById('app');
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LEAD = /^(?:[\p{Extended_Pictographic}\uFE0F\u200D✻]|\s)+/u;
+let P = {}, ROOT = '', gallery = [], io = null, HAVE = null;
+const has = src => !HAVE || HAVE.has(src);
+const skipped = (kind, name) => `<div class="missing"><span>미리보기에 담지 않은 ${kind} · 전체 버전에서 보입니다</span>${name ? `<b>${esc(name)}</b>` : ''}</div>`;
+const HOME = new Set(['', 'top', 'work', 'tools', 'career', 'about']);
+
+function inline(nodes, strip){
+  let first = true;
+  return (nodes || []).map(n => {
+    if (n.type === 'text'){
+      let t = n.text;
+      if (strip && first) t = t.replace(LEAD, '');
+      first = false;
+      let h = esc(t);
+      for (const m of n.marks || []){
+        if (m === 'bold') h = `<strong>${h}</strong>`;
+        else if (m === 'italic') h = `<em>${h}</em>`;
+        else if (m === 'highlight') h = `<mark>${h}</mark>`;
+        else if (m.href) h = `<a href="${esc(m.href)}" target="_blank" rel="noopener">${h}</a>`;
+      }
+      return h;
+    }
+    if (n.type === 'hardBreak') return '<br>';
+    if (n.type === 'mention') return n.to && P[n.to] ? `<a class="pagelink" href="#${n.to}">${esc(n.label || P[n.to].title)}</a>` : esc(n.label || '');
+    if (n.type === 'imageInlineIcon'){ if (!has(n.src)) return ''; return `<img class="inl" src="${n.src}" alt="">`; }
+    return '';
+  }).join('');
+}
+const blocks = arr => (arr || []).map(block).join('');
+function mediaOnly(n){
+  if (n.type === 'image' || n.type === 'fileBlock') return true;
+  if (n.type === 'paragraph') return !(n.content || []).length;
+  if (n.type === 'column' || n.type === 'columnLayout') return (n.content || []).every(mediaOnly);
+  return false;
+}
+function block(n){
+  switch (n.type){
+    case 'paragraph': { const h = inline(n.content, true); return h.trim() ? `<p>${h}</p>` : ''; }
+    case 'heading': { const h = inline(n.content, true); const t = 'h' + Math.min(4, (n.level || 1) + 1); return h.trim() ? `<${t}>${h}</${t}>` : ''; }
+    case 'bulletList': return `<ul>${blocks(n.content)}</ul>`;
+    case 'orderedList': return `<ol>${blocks(n.content)}</ol>`;
+    case 'listItem': return `<li>${blocks(n.content)}</li>`;
+    case 'blockquote': { const h = blocks(n.content); return h ? `<div class="note">${h}</div>` : ''; }
+    case 'callout': { const h = blocks(n.content); return h ? `<aside class="callout">${h}</aside>` : ''; }
+    case 'horizontalRule': return '<hr>';
+    case 'columnLayout': {
+      const cols = n.content || [];
+      if (!cols.some(c => blocks(c.content))) return '';
+      const tpl = cols.map(c => `minmax(0,${c.width || 1}fr)`).join(' ');
+      return `<div class="cols${mediaOnly(n) ? ' media' : ''}" style="grid-template-columns:${tpl}">` +
+        cols.map(c => { const h = blocks(c.content); return `<div class="col${h ? '' : ' empty'}">${h}</div>`; }).join('') + '</div>';
+    }
+    case 'image': {
+      if (!has(n.src)) return skipped('이미지', n.cap);
+      const i = gallery.push({src: n.src, cap: n.cap || ''}) - 1;
+      const mw = n.dw && n.dw < 480 ? ` style="max-width:${n.dw}px"` : '';
+      return `<figure class="fig"${mw}><button type="button" data-zoom="${i}" aria-label="${esc(n.cap || '이미지')} 크게 보기"><img loading="lazy" decoding="async" src="${n.src}" width="${n.w}" height="${n.h}" alt="${esc(n.cap || '')}"></button>${n.cap ? `<figcaption>${esc(n.cap)}</figcaption>` : ''}</figure>`;
+    }
+    case 'fileBlock': {
+      if (!n.src) return '';
+      if (!has(n.src)) return skipped('영상', n.name);
+      const attr = n.loop ? 'muted loop playsinline data-auto' : 'controls playsinline preload="none"';
+      return `<figure class="fig"><video ${attr} data-src="${n.src}" width="${n.w}" height="${n.h}" style="aspect-ratio:${n.w}/${n.h}" aria-label="${esc(n.name || '영상')}"></video>${n.cap ? `<figcaption>${esc(n.cap)}</figcaption>` : ''}</figure>`;
+    }
+    case 'youtube': return n.yt ? `<a class="linkcard" href="https://www.youtube.com/watch?v=${n.yt}" target="_blank" rel="noopener"><span class="yt"><img loading="lazy" src="yt/${n.yt}.jpg" alt=""></span><span><b>YouTube에서 영상 보기</b><span>youtube.com/watch?v=${n.yt}</span></span></a>` : '';
+    case 'bookmarkBlock': { let host = ''; try { host = new URL(n.href).host; } catch (e) {}
+      return `<a class="linkcard" href="${esc(n.href)}" target="_blank" rel="noopener"><span class="ico">↗</span><span><b>${esc(n.title && n.title !== host ? n.title : host)}</b><span>${esc(n.desc || n.href)}</span></span></a>`; }
+    case 'table': return `<div class="tbl"><table>${blocks(n.content)}</table></div>`;
+    case 'tableRow': return `<tr>${blocks(n.content)}</tr>`;
+    case 'tableHeader': return `<th>${blocks(n.content)}</th>`;
+    case 'tableCell': return `<td>${blocks(n.content)}</td>`;
+    case 'toggle': { const hd = (n.content || []).find(c => c.type === 'toggleHeader'), bd = (n.content || []).find(c => c.type === 'toggleContent');
+      return `<details class="tg"${n.open ? ' open' : ''}><summary>${inline(hd && hd.content, true)}</summary><div>${blocks(bd && bd.content)}</div></details>`; }
+    case 'codeBlock': return `<pre class="code"><code>${esc((n.content || []).map(c => c.text || '').join(''))}</code></pre>`;
+    default: return blocks(n.content);
+  }
+}
+function card(slug, org, when, desc){
+  const p = P[slug]; if (!p) return '';
+  const count = [p.n ? `이미지 ${p.n}` : '', p.vn ? `영상 ${p.vn}` : ''].filter(Boolean).join(' · ');
+  return `<a class="card" href="#${slug}"><span class="ph">${p.cover ? `<img loading="lazy" src="${p.cover}" alt="">` : `<span class="noimg">${esc(p.title)}</span>`}</span>
+    <span class="tx"><h3>${p.icon ? `<img src="${p.icon}" alt="">` : ''}${esc(p.title)}</h3>
+    ${org || when ? `<span class="mono"><span>${esc(org || '')}</span><span>${esc(when || '')}</span></span>` : ''}
+    <p>${esc(desc || count)}</p></span></a>`;
+}
+
+// ───── 홈 ─────
+function levels(n){ return `<span class="lv" role="img" aria-label="5단계 중 ${n}">${[1,2,3,4,5].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`; }
+function renderHome(){
+  const Y0 = 2005.4, Y1 = 2027, span = Y1 - Y0;
+  const segs = []; let cur = Y0;
+  for (const j of [...JOBS].reverse()){
+    if (j[1] > cur + .05) segs.push(`<span class="seg gap" style="flex:${(j[1] - cur).toFixed(2)}"></span>`);
+    segs.push(`<span class="seg${j[2] >= 2027 ? ' now' : ''}" style="flex:${(j[2] - j[1]).toFixed(2)}" title="${j[0]} · ${j[3]}">${j[0]}</span>`);
+    cur = j[2];
+  }
+  const ticks = [2006, 2010, 2014, 2018, 2022, 2026].map(y => `<span style="left:${((y - Y0) / span * 100).toFixed(2)}%">${y}</span>`).join('');
+  const counts = Object.fromEntries(GROUPS.map(g => [g[0], WORK.filter(w => w[1] === g[0]).length]));
+  const ag = P['apprentice-god'];
+  app.innerHTML = `
+  <div class="wrap" id="top">
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <span class="mono">Choi Jin Pyoung · Game Art Portfolio</span>
+          <h1><span>General</span><span class="tilt">Artist</span></h1>
+        </div>
+        <div>
+          <p class="thesis">원화, UI, 3D, 애니메이션, 이펙트와 셰이더, 연출까지. 게임 아트의 <mark>모든 영역</mark>을 다루는 제너럴리스트입니다.</p>
+          <p class="sub">RPG, 스포츠 시뮬레이션, 퍼즐, 전략, 아이들 장르를 거쳤고, 지금은 AI와 함께 툴을 만들며 혼자서 게임 한 편을 Steam 출시까지 준비하고 있습니다.</p>
+          <div class="stats">
+            <div><b>20년+</b><span>게임 아트 경력</span></div>
+            <div><b>10년</b><span>아트 디렉터</span></div>
+            <div><b>6종+</b><span>프로토타입부터 라이브까지 이끈 게임</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="plates">${PLATES.map(([s, k, t]) => P[s] ? `<a class="plate" href="#${s}"><span class="ph"><img src="${P[s].cover}" alt=""></span><span><b>${k}</b><span>${t}</span></span></a>` : '').join('')}</div>
+    </section>
+
+    <section class="block" aria-labelledby="h-now">
+      <div class="sec-head"><h2 id="h-now">Now</h2><p>지금 만들고 있는 게임</p></div>
+      <div class="feature">
+        <a class="art" href="#apprentice-god" aria-label="Apprentice God 상세 보기"><img src="i/a0e2dbf6.webp" alt="Apprentice God 키아트"></a>
+        <div class="txt">
+          <span class="mono">개인 개발 · Steam 출시 준비 중</span>
+          <h3>Apprentice God: Merge the Ages</h3>
+          <p><strong>견습 신이 되어, 머지로 인류의 문명을 이끈다.</strong> 석기 시대의 모닥불에서 별을 향한 로켓까지, 신자들의 소원을 들어주며 8개 시대를 지나는 3D 머지 게임.</p>
+          <dl>
+            <dt>ROLE</dt><dd>1인 개발 : 기획 · 프로그래밍 · 3D/2D 아트 파이프라인 · 사운드 · 로컬라이징</dd>
+            <dt>ENGINE</dt><dd>Godot 4.7 (GDScript)</dd>
+            <dt>SCOPE</dt><dd>8개 시대 · 30개 장의 이야기 · 7가지 결말 + 숨은 결말</dd>
+            <dt>ART</dt><dd>로우폴리 3D 모델 2천여 종, 자체 제작 도구로 양산</dd>
+          </dl>
+          <div class="btns"><a class="btn" href="#apprentice-god">프로젝트 보기${ag ? ` · 이미지 ${ag.n}` : ''}</a><a class="btn ghost" href="https://youtu.be/99Ztz7VrS8c" target="_blank" rel="noopener">트레일러 ↗</a></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="work" aria-labelledby="h-work">
+      <div class="sec-head"><h2 id="h-work">Work</h2><p>프로젝트 ${WORK.length}개 · 2005 – 2026</p></div>
+      <div class="chips" id="chips">
+        <button class="chip" type="button" data-g="" aria-pressed="true">전체 <i>${WORK.length}</i></button>
+        ${GROUPS.map(g => `<button class="chip" type="button" data-g="${g[0]}" aria-pressed="false">${g[1]} <i>${counts[g[0]]}</i></button>`).join('')}
+      </div>
+      <div class="grid" id="grid">${WORK.map(w => card(w[0], w[2], w[3], w[4]).replace('class="card"', `class="card" data-g="${w[1]}"`)).join('')}</div>
+    </section>
+
+    <section class="block" id="tools" aria-labelledby="h-tools">
+      <div class="sec-head"><h2 id="h-tools">Tools</h2><p>아트 업무를 빠르게 만드는 도구를 직접 개발하고 공유합니다</p></div>
+      <p class="sub-h">배포 중인 앱과 애드온</p>
+      <div class="tools">${TOOLS_EXT.map(t => `<a class="tool" href="${t[2]}" target="_blank" rel="noopener"><img src="${t[3]}" alt=""><span><b>${t[0]}</b><span>${t[1]}</span></span><em>사이트 ↗</em></a>`).join('')}</div>
+      <p class="sub-h">개발 기록</p>
+      <div class="tools">${TOOLS_INT.map(t => P[t[0]] ? `<a class="tool" href="#${t[0]}">${P[t[0]].icon ? `<img src="${P[t[0]].icon}" alt="">` : `<span class="dot">${t[1][0]}</span>`}<span><b>${t[1]}</b><span>${t[2]}</span></span><em>${P[t[0]].vn ? `영상 ${P[t[0]].vn}` : P[t[0]].n ? `이미지 ${P[t[0]].n}` : ''}</em></a>` : '').join('')}</div>
+    </section>
+
+    <section class="block" id="career" aria-labelledby="h-career">
+      <div class="sec-head"><h2 id="h-career">Career</h2><p>2005년부터 지금까지, 일곱 개의 회사</p></div>
+      <div class="scale"><div class="bar">${segs.join('')}</div><div class="ticks">${ticks}</div></div>
+      <div class="jobs">${JOBS.map(j => `<article class="job"><div><h3>${j[0]}</h3><div class="when">${j[3]}</div></div><div><p class="role">${j[4]}</p><ul>${j[5].map(x => `<li>${x}</li>`).join('')}</ul></div></article>`).join('')}
+        <article class="job"><div><h3>외주</h3><div class="when">진행 내역 ${OUTS.length}건</div></div><div><ul class="outs">${OUTS.map(o => `<li><b>${o[0]}</b> · ${o[1]}</li>`).join('')}</ul></div></article>
+      </div>
+      <div class="sec-head" style="margin-top:48px;border:0;padding:0;margin-bottom:8px"><p class="sub-h" style="margin:0">업무 역량과 소프트웨어 · 5단계 자기 평가</p></div>
+      <div class="skills">
+        <div>${SKILLS_WORK.map(s => `<div class="skill"><div class="hd"><b>${s[0]}</b>${levels(s[1])}</div><p>${s[2]}</p></div>`).join('')}</div>
+        <div>${SKILLS_SW.map(s => `<div class="skill"><div class="hd"><b>${s[0]}</b>${levels(s[1])}</div><p>${s[2]}</p></div>`).join('')}</div>
+      </div>
+    </section>
+
+    <section class="block" id="about" aria-labelledby="h-about">
+      <div class="sec-head"><h2 id="h-about">About</h2><p>자기 소개와 연락처</p></div>
+      <div class="about">
+        <aside class="idcard">
+          <img src="i/46c81055.webp" width="400" height="400" alt="프로필 이미지">
+          <h3>CHOI JIN PYOUNG</h3>
+          <p class="mono">General Artist</p>
+          <dl><div><dt>EMAIL</dt><dd><a href="mailto:zzamjak@naver.com">zzamjak@naver.com</a></dd></div><div><dt>PHONE</dt><dd>010 - 2689 - 9155</dd></div></dl>
+          <p class="motto"><mark>망설이지 말고 뭐든지 경험하자.</mark></p>
+        </aside>
+        <div class="about-txt">
+          <p class="lead">20년 이상의 경력 기간 동안 10년간 아트디렉터로 일해왔고, 게임 아트의 모든 영역을 아우르는 <mark>제너럴리스트</mark>로서 업무를 해나가고 있습니다.</p>
+          <h3>다양한 장르 경험</h3>
+          <p>RPG, 스포츠 시뮬레이션, 퍼즐, 전략, 아이들 등 다양한 장르의 게임 제작에 참여했고, 코어부터 캐주얼 장르까지 폭넓은 경험을 쌓아, 게임을 바라보는 시각을 넓혀왔습니다.</p>
+          <h3>업무 스펙트럼</h3>
+          <p><mark>원화, UI, 애니메이션, 3D, 파티클 이펙트 및 쉐이더 제작, 연출</mark> 등 아트의 모든 영역을 다룹니다.</p>
+          <h3>아트 디렉팅 및 라이브 경험</h3>
+          <p>아트 디렉터로서 <strong>6종 이상의 게임</strong>을 <mark>프로토타입 → 프로덕트 → 라이브 서비스까지 전 과정</mark>을 이끌었습니다. 이 경험들을 통해 게임 제작의 모든 단계에서 발생할 수 있는 문제점들을 예측하고 해결하는 능력을 갖췄습니다.</p>
+          <h3>폭넓은 경험을 통한 안정적인 프로젝트 운용</h3>
+          <p>많은 경험을 바탕으로 게임 제작 과정 전반을 리딩하고, 효율적인 제작 프로세스 및 라이브 서비스를 고려한 양산 시스템 구축 등 보다 폭넓은 영역에서 프로젝트를 안정적으로 운용합니다.</p>
+          <h3>AI 활용 능력</h3>
+          <p>Claude Code, Codex, Cursor AI, Gemini, Muse Spark를 바이브 코딩에 활용합니다. 유니티 유틸리티, 이미지 생성툴, 기획 작성 및 분석 툴, 포토샵 플러그인, 웹앱 및 로컬 네이티브 앱까지 다양한 기능들을 개발합니다.</p>
+          <h3>지식의 공유와 성장 지원</h3>
+          <p>많은 지식을 기반으로 아트 업무 효율화를 위한 많은 일들을 수행하고 공유합니다. 지식의 나눔은 팀을 넘어 회사를 성장시키는 기반이 됩니다. <mark>좋은 나눔의 문화</mark>를 만들고, <mark>지식 공유</mark>를 통해 모두를 성장시키는 것에서 성취감을 느낍니다.</p>
+          <div class="edu"><div><span>1998.3 – 2006.2</span><strong>홍익대학교</strong> 광고멀티미디어 디자인</div><div><span>1995.3 – 1998.2</span><strong>우석고등학교</strong></div></div>
+        </div>
+      </div>
+    </section>
+  </div>`;
+}
+
+// ───── 상세 페이지 ─────
+function renderPage(slug){
+  const p = P[slug];
+  gallery = [];
+  const chain = []; let c = p;
+  while (c && c.parent && c.parent !== ROOT){ chain.unshift(c.parent); c = P[c.parent]; }
+  const top = chain[0] || slug;
+  const body = slug === 'profile' ? '' : blocks(p.doc);
+  const par = p.parent && p.parent !== ROOT ? P[p.parent] : null;
+  const sibs = par ? `<nav class="sibs" aria-label="${esc(par.title)}의 세부 작업"><a class="chip" href="#${p.parent}">← ${esc(par.title)}</a>${par.children.map(k => `<a class="chip" href="#${k}"${k === slug ? ' aria-current="page"' : ''}>${esc(P[k].title)}</a>`).join('')}</nav>` : '';
+  const kids = p.children.length ? `<h2 class="kids-h">세부 작업 ${p.children.length}</h2><div class="grid">${p.children.map(k => card(k)).join('')}</div>` : '';
+  const order = WORK.map(w => w[0]).concat(TOOLS_INT.map(t => t[0]));
+  const i = order.indexOf(top);
+  const prev = i > 0 ? order[i - 1] : null, next = i >= 0 && i < order.length - 1 ? order[i + 1] : null;
+  const meta = [p.n ? `이미지 ${p.n}` : '', p.vn ? `영상 ${p.vn}` : '', p.children.length ? `세부 작업 ${p.children.length}` : ''].filter(Boolean);
+  app.innerHTML = `<div class="wrap page">
+    <nav class="crumbs" aria-label="위치"><a href="#work">Portfolio</a>${chain.map(s => `<span>/</span><a href="#${s}">${esc(P[s].title)}</a>`).join('')}<span>/</span><span>${esc(p.title)}</span></nav>
+    <div class="page-head">${p.icon ? `<img src="${p.icon}" alt="">` : ''}<h1>${esc(p.title)}</h1></div>
+    <div class="page-meta">${meta.map(m => `<span class="mono">${m}</span>`).join('')}</div>
+    ${sibs}
+    ${p.partial ? '<p class="partial">미리보기 용량 제한으로 이 페이지의 이미지와 영상 일부는 전체 버전에서만 보입니다.</p>' : ''}
+    <div class="doc">${body}</div>
+    ${kids}
+    <nav class="pager" aria-label="다른 프로젝트">${prev ? `<a href="#${prev}"><span class="mono">← 이전</span><b>${esc(P[prev].title)}</b></a>` : '<span></span>'}${next ? `<a class="next" href="#${next}"><span class="mono">다음 →</span><b>${esc(P[next].title)}</b></a>` : '<span></span>'}</nav>
+  </div>`;
+  watchVideos();
+}
+function watchVideos(){
+  if (io) io.disconnect();
+  const vids = app.querySelectorAll('video[data-src]');
+  if (!('IntersectionObserver' in window)){ vids.forEach(v => { v.src = v.dataset.src; }); return; }
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  io = new IntersectionObserver(es => es.forEach(e => {
+    const v = e.target;
+    if (e.isIntersecting){
+      if (!v.src){ v.src = v.dataset.src; if (!v.hasAttribute('data-auto')) v.preload = 'metadata'; }
+      if (v.hasAttribute('data-auto')){ if (still) v.controls = true; else v.play().catch(() => { v.controls = true; }); }
+    } else if (v.hasAttribute('data-auto')) v.pause();
+  }), {rootMargin: '300px 0px'});
+  vids.forEach(v => io.observe(v));
+}
+
+// ───── 라우팅 ─────
+let shown = null;
+function route(){
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (HOME.has(h) || !P[h] || h === ROOT){
+    if (shown !== 'home'){ renderHome(); shown = 'home'; }
+    const el = h && h !== 'top' ? document.getElementById(h) : null;
+    if (el) el.scrollIntoView(); else scrollTo(0, 0);
+  } else { renderPage(h); shown = h; scrollTo(0, 0); }
+}
+addEventListener('hashchange', route);
+
+// ───── 필터 · 라이트박스 ─────
+app.addEventListener('click', e => {
+  const chip = e.target.closest('#chips .chip');
+  if (chip){
+    document.querySelectorAll('#chips .chip').forEach(c => c.setAttribute('aria-pressed', c === chip));
+    const g = chip.dataset.g;
+    document.querySelectorAll('#grid .card').forEach(c => { c.hidden = !!g && c.dataset.g !== g; });
+    return;
+  }
+  const z = e.target.closest('[data-zoom]');
+  if (z) openLb(+z.dataset.zoom);
+});
+const lb = document.getElementById('lb'), lbImg = document.getElementById('lbImg');
+let li = 0;
+function showLb(){ const g = gallery[li]; lbImg.src = g.src; lbImg.alt = g.cap; document.getElementById('lbCap').textContent = g.cap; document.getElementById('lbN').textContent = (li + 1) + ' / ' + gallery.length; }
+function openLb(i){ li = i; showLb(); lb.classList.add('on'); document.getElementById('lbX').focus(); }
+function closeLb(){ lb.classList.remove('on'); lbImg.removeAttribute('src'); }
+function stepLb(d){ li = (li + d + gallery.length) % gallery.length; showLb(); }
+document.getElementById('lbX').onclick = closeLb;
+document.getElementById('lbP').onclick = () => stepLb(-1);
+document.getElementById('lbNx').onclick = () => stepLb(1);
+lb.addEventListener('click', e => { if (e.target === lb || e.target.classList.contains('stage')) closeLb(); });
+addEventListener('keydown', e => {
+  if (!lb.classList.contains('on')) return;
+  if (e.key === 'Escape') closeLb(); else if (e.key === 'ArrowLeft') stepLb(-1); else if (e.key === 'ArrowRight') stepLb(1);
+});
+
+fetch('content.json').then(r => r.json()).then(d => { P = d.pages; ROOT = d.root; HAVE = d.have ? new Set(d.have) : null; route(); })
+  .catch(() => { app.innerHTML = '<div class="wrap" style="padding:80px 24px"><p>포트폴리오 데이터를 불러오지 못했습니다. 페이지를 새로 고쳐 주세요.</p></div>'; });
+</script>
+</body>
+</html>
