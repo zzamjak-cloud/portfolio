@@ -303,6 +303,7 @@ const GROUPS = [
 const WORK = [
   ['apprentice-god','solo','개인 개발','Steam 출시 준비 중','1인 개발 3D 머지 + 문명 성장 게임'],
   ['petri-panic','solo','개인 개발','데모 출시 준비 중','쏠수록 세포가 늘어나는 아케이드 로그라이트'],
+  ['chakchak-mart','solo','개인 개발','Google Play 출시 준비 중','시간제한 없는 3매치 정리 퍼즐'],
   ['cart-joust','lc','Loadcomplete','26.07 – 08 · 9일','디자인 및 연출 · 마켓 대응'],
   ['scrappy-space-raccoon','lc','Loadcomplete','26.07 · 9일','디자인 및 연출 · 마켓 대응'],
   ['oops-my-fish','lc','Loadcomplete','26.04 · 8일','디자인 및 연출 · 프로토타입'],
@@ -503,7 +504,7 @@ function renderHome(){
   }
   const ticks = [2006, 2010, 2014, 2018, 2022, 2026].map(y => `<span style="left:${((y - Y0) / span * 100).toFixed(2)}%">${y}</span>`).join('');
   const counts = Object.fromEntries(GROUPS.map(g => [g[0], WORK.filter(w => w[1] === g[0]).length]));
-  const ag = P['apprentice-god'], pp = P['petri-panic'];
+  const ag = P['apprentice-god'], pp = P['petri-panic'], cm = P['chakchak-mart'];
   app.innerHTML = `
   <div class="wrap" id="top">
     <section class="hero">
@@ -514,7 +515,7 @@ function renderHome(){
         </div>
         <div>
           <p class="thesis">원화, UI, 3D, 애니메이션, 이펙트와 셰이더, 연출까지. 게임 아트의 <mark>모든 영역</mark>을 다루는 제너럴리스트입니다.</p>
-          <p class="sub">RPG, 스포츠 시뮬레이션, 퍼즐, 전략, 아이들 장르를 거쳤고, 지금은 AI와 함께 툴을 만들며 혼자서 게임 두 편의 출시를 준비하고 있습니다.</p>
+          <p class="sub">RPG, 스포츠 시뮬레이션, 퍼즐, 전략, 아이들 장르를 거쳤고, 지금은 AI와 함께 툴을 만들며 혼자서 게임 세 편의 출시를 준비하고 있습니다.</p>
           <div class="stats">
             <div><b>20년+</b><span>게임 아트 경력</span></div>
             <div><b>10년</b><span>아트 디렉터</span></div>
@@ -555,6 +556,21 @@ function renderHome(){
             <dt>ART</dt><dd>세포 12종과 보스를 셰이더와 코드 드로잉으로 표현</dd>
           </dl>
           <div class="btns"><a class="btn" href="#petri-panic">프로젝트 보기${pp ? ` · 이미지 ${pp.n}` : ''}</a></div>
+        </div>
+      </div>
+      <div class="feature">
+        <a class="art" href="#chakchak-mart" aria-label="착착마트 상세 보기"><img src="i/464a4107.webp" alt="착착마트 키아트"></a>
+        <div class="txt">
+          <span class="mono">개인 개발 · Google Play 출시 준비 중</span>
+          <h3>착착마트</h3>
+          <p><strong>같은 상품 셋이면 착!</strong> 어질러진 진열대를 정리하고 동물 손님의 주문을 챙기는, 시간제한 없는 3매치 정리 퍼즐. 가게가 바뀔 때마다 새로운 규칙이 열립니다.</p>
+          <dl>
+            <dt>ROLE</dt><dd>1인 개발 : 기획 · 프로그래밍 · 아트 디렉션 · 연출 · 사운드 · 랭킹 서버</dd>
+            <dt>ENGINE</dt><dd>Godot 4.8 (GDScript)</dd>
+            <dt>SCOPE</dt><dd>끝없이 생성되는 레벨 · 가게 31곳 · 기믹 30종 · 4개 언어</dd>
+            <dt>ART</dt><dd>상품 496종과 동물 손님 16명을 한 화풍으로 제작</dd>
+          </dl>
+          <div class="btns"><a class="btn" href="#chakchak-mart">프로젝트 보기${cm ? ` · 이미지 ${cm.n}` : ''}</a></div>
         </div>
       </div>
     </section>
